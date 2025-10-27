@@ -2,9 +2,6 @@ import random
 import time
 import matplotlib.pyplot as plt
 
-# ===============================
-# UDP Optimization Simulation
-# ===============================
 
 class UDPSimulator:
     def __init__(self, loss_rate=0.05, delay=0.01):
@@ -16,18 +13,10 @@ class UDPSimulator:
         time.sleep(self.delay)
         return random.random() > self.loss_rate
 
-
-# ===============================
-# 1️⃣ Baseline: Gửi thẳng, không đảm bảo
-# ===============================
 def baseline_udp(sim, num_packets=200):
     delivered = sum(sim.send_packet() for _ in range(num_packets))
     return {"sent": num_packets, "delivered": delivered, "retrans": 0}
 
-
-# ===============================
-# 2️⃣ Stop-and-Wait ARQ
-# ===============================
 def stop_and_wait_udp(sim, num_packets=200):
     delivered = 0
     retrans = 0
@@ -40,9 +29,6 @@ def stop_and_wait_udp(sim, num_packets=200):
     return {"sent": num_packets, "delivered": delivered, "retrans": retrans}
 
 
-# ===============================
-# 3️⃣ Sliding Window (Go-Back-N)
-# ===============================
 def sliding_window_udp(sim, num_packets=200, window_size=5):
     delivered = 0
     retrans = 0
@@ -58,19 +44,12 @@ def sliding_window_udp(sim, num_packets=200, window_size=5):
     return {"sent": num_packets, "delivered": delivered, "retrans": retrans}
 
 
-# ===============================
-# 4️⃣ Forward Error Correction (FEC)
-# ===============================
 def fec_udp(sim, num_packets=200, redundancy=0.2):
     total_packets = int(num_packets * (1 + redundancy))
     delivered = sum(sim.send_packet() for _ in range(total_packets))
     recoverable = min(delivered, num_packets)
     return {"sent": total_packets, "delivered": recoverable, "retrans": 0}
 
-
-# ===============================
-# 5️⃣ Batching (gộp gói tin)
-# ===============================
 def batching_udp(sim, num_packets=200, batch_size=10):
     delivered = 0
     for _ in range(0, num_packets, batch_size):
@@ -79,9 +58,6 @@ def batching_udp(sim, num_packets=200, batch_size=10):
     return {"sent": num_packets, "delivered": delivered, "retrans": 0}
 
 
-# ===============================
-# Run all simulations
-# ===============================
 def run_all(loss_rates=[0.01, 0.05, 0.15]):
     results = {}
     for loss in loss_rates:
@@ -102,10 +78,6 @@ def run_all(loss_rates=[0.01, 0.05, 0.15]):
             results[loss][name] = stats
     return results
 
-
-# ===============================
-# Plot results
-# ===============================
 def plot_results(results):
     for loss_rate, data in results.items():
         plt.figure(figsize=(8,5))
@@ -117,10 +89,6 @@ def plot_results(results):
         plt.ylim(0, 1.1)
         plt.show()
 
-
-# ===============================
-# Main execution
-# ===============================
 if __name__ == "__main__":
     random.seed(42)
     results = run_all()
